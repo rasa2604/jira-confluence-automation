@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sprint Progress Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; background: #f7f8fa; }
+        h1 { margin-bottom: 0; }
+        .subtitle { color: #555; margin-top: 0.25rem; }
+        .error { background: #fde7e7; border: 1px solid #e0a0a0; padding: 1rem; border-radius: 6px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+        .card { background: #fff; border-radius: 8px; padding: 1rem 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .card h2 { margin-top: 0; font-size: 1.1rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 0.4rem 0.3rem; border-bottom: 1px solid #eee; }
+        .full-width { grid-column: 1 / -1; }
+    </style>
+</head>
+<body>
+    <h1>Sprint Progress Dashboard</h1>
+
+    {% if error %}
+        <div class="error">
+            <strong>Could not load data from Jira:</strong> {{ error }}
+        </div>
+    {% else %}
+        <p class="subtitle">Project {{ data.project }} &middot; Sprint: {{ data.sprint_name }}</p>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Status Breakdown</h2>
+                <canvas id="statusChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h2>Burndown (Snapshot)</h2>
+                <canvas id="burndownChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h2>Velocity Trend</h2>
+                <canvas id="velocityChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h2>Assignee Workload</h2>
+                <canvas id="workloadChart"></canvas>
+            </div>
+
+            <div class="card full-width">
+                <h2>Blockers ({{ data.blockers | length }})</h2>
+                {% if data.blockers %}
+                    <table>
+                        <thead>
+                            <tr><th>Key</th><th>Summary</th><th>Assignee</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for issue in data.blockers %}
+                                <tr>
+                                    <td>{{ issue.key }}</td>
+                                    <td>{{ issue.summary }}</td>
+                                    <td>{{ issue.assignee }}</td>
+                                    <td>{{ issue.status }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>No blocked issues in this sprint.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <script>
+            const statusBreakdown = {{ data.status_breakdown | tojson }};
+            const burndown = {{ data.burndown | tojson }};
+            const velocity = {{ data.velocity | tojson }};
+            const workload = {{ data.workload | tojson }};
+
+            new Chart(document.getElementById("statusChart"), {
+                type: "pie",
+                data: {
+                    labels: Object.keys(statusBreakdown),
+                    datasets: [{ data: Object.values(statusBreakdown) }]
+                }
+            });
+
+            new Chart(document.getElementById("burndownChart"), {
+                type: "bar",
+                data: {
+                    labels: ["Committed", "Completed", "Remaining"],
+                    datasets: [{
+                        label: "Issues",
+                        data: [burndown.committed, burndown.completed, burndown.remaining]
+                    }]
+                },
+                options: { scales: { y: { beginAtZero: true } } }
+            });
+
+            new Chart(document.getElementById("velocityChart"), {
+                type: "line",
+                data: {
+                    labels: velocity.map(v => v.sprint_name),
+                    datasets: [{
+                        label: "Completed issues",
+                        data: velocity.map(v => v.completed),
+                        fill: false
+                    }]
+                },
+                options: { scales: { y: { beginAtZero: true } } }
+            });
+
+            new Chart(document.getElementById("workloadChart"), {
+                type: "bar",
+                data: {
+                    labels: Object.keys(workload),
+                    datasets: [{ label: "Issues", data: Object.values(workload) }]
+                },
+                options: { indexAxis: "y", scales: { x: { beginAtZero: true } } }
+            });
+        </script>
+    {% endif %}
+</body>
+</html>
