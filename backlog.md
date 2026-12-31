@@ -23,19 +23,19 @@ Phasing notes (per clarifying answers):
 
 ## Phase 1: Setup
 
-- [ ] Initialize project structure (package/module layout, e.g. `src/`, `tests/`, `templates/`, `reports/`, `data/`, `charts/`) (custom skill) ([GitHub Issue #1](https://github.com/rasa2604/jira-confluence-automation/issues/1))
+- [ ] Initialize project structure (package/module layout, e.g. `src/`, `tests/`, `templates/`, `reports/`, `data/`, `charts/`) (custom skill) ([GitHub Issue #1](https://github.com/rasa2604/jira-confluence-automation/issues/1)) (Approach 1)
 - [ ] Set up dependency management (`requirements.txt` or `pyproject.toml`) with: `requests`, `python-dotenv`, `matplotlib`, a templating engine (e.g. `Jinja2`), a Markdown/HTML conversion lib, `pytest` (custom skill) ([GitHub Issue #2](https://github.com/rasa2604/jira-confluence-automation/issues/2))
 - [ ] Create `.env.example` documenting required values: `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, `JIRA_PROJECT_KEY` (custom skill) ([GitHub Issue #3](https://github.com/rasa2604/jira-confluence-automation/issues/3))
 - [ ] Add/update `.gitignore` to exclude `.env`, virtual environment folders, `__pycache__`, and other local artifacts (custom skill) ([GitHub Issue #4](https://github.com/rasa2604/jira-confluence-automation/issues/4))
 - [ ] Create a central config module that loads `.env` values and exposes configurable settings: project key, report period, At Risk/Delayed thresholds (so nothing is hardcoded per Section 11) (custom skill) ([GitHub Issue #5](https://github.com/rasa2604/jira-confluence-automation/issues/5))
 - [ ] Establish logging and error-handling conventions to be reused across modules (e.g. consistent exception types, actionable error messages) (custom skill) ([GitHub Issue #6](https://github.com/rasa2604/jira-confluence-automation/issues/6))
-- [ ] Scaffold empty modules for the 6 suggested components: Jira client, metrics/status engine, chart generator, report renderer, archive writer, CLI entry point (custom skill) ([GitHub Issue #7](https://github.com/rasa2604/jira-confluence-automation/issues/7))
+- [ ] Scaffold empty modules for the 6 suggested components: Jira client, metrics/status engine, chart generator, report renderer, archive writer, CLI entry point (custom skill) ([GitHub Issue #7](https://github.com/rasa2604/jira-confluence-automation/issues/7)) (Approach 1)
 
 ## Phase 2: Core Features
 
 ### 2.1 Mock data (unblock development without live Jira access)
-- [ ] Create sample/mock Jira issue + sprint fixture data mirroring the real Jira Cloud REST v3 / Agile API response shape (key, summary, status, assignee, status category, story points, flagged/blocked indicator, sprint, due date, issue type, timestamps) (custom skill)
-- [ ] Create sample active-sprint metadata (name, start/end dates, committed vs. completed story points) and a couple of historical sprints for later trend use (custom skill)
+- [ ] Create sample/mock Jira issue + sprint fixture data mirroring the real Jira Cloud REST v3 / Agile API response shape (key, summary, status, assignee, status category, story points, flagged/blocked indicator, sprint, due date, issue type, timestamps) (custom skill) (Approach 2)
+- [ ] Create sample active-sprint metadata (name, start/end dates, committed vs. completed story points) and a couple of historical sprints for later trend use (custom skill) (Approach 2)
 
 ### 2.2 Report template & renderer (built first, against mock data)
 - [ ] Design the Markdown/HTML template covering the 6 required sections in order: Executive Summary, Sprint Progress, Completed This Week, In Progress, Planned for Next Week, Blockers/Impediments/Risks (custom skill)
@@ -50,21 +50,21 @@ Phasing notes (per clarifying answers):
 - [ ] Wire chart image embedding into both the Markdown and HTML report outputs (custom skill)
 
 ### 2.4 Metrics / status engine
-- [ ] Implement sprint completion % calculation (completed story points ÷ committed story points) (custom skill)
-- [ ] Implement overdue item detection (past due date, not done) (custom skill)
-- [ ] Implement blocked/flagged item detection (`status = "Blocked"` OR Flagged indicator) (custom skill)
-- [ ] Implement On Track / At Risk / Delayed classification combining completion % vs. time elapsed, overdue count, blocked/flagged count, and proximity to milestones/due dates (custom skill)
+- [ ] Implement sprint completion % calculation (completed story points ÷ committed story points) (custom skill) (Approach 1)
+- [ ] Implement overdue item detection (past due date, not done) (custom skill) (Approach 1)
+- [ ] Implement blocked/flagged item detection (`status = "Blocked"` OR Flagged indicator) (custom skill) (Approach 1)
+- [ ] Implement On Track / At Risk / Delayed classification combining completion % vs. time elapsed, overdue count, blocked/flagged count, and proximity to milestones/due dates (custom skill) (Approach 1)
 - [ ] Define sensible default configurable thresholds for the classification (clearly marked as defaults pending PM calibration per Section 13) (custom skill)
 
 ### 2.5 Archive writer
-- [ ] Implement saving of each generated report (Markdown + HTML) to the local `reports/` archive, one file per week (custom skill)
-- [ ] Implement persistence of underlying sprint metrics snapshot (committed/completed points, sprint dates, computed status) to a lightweight local store (JSON/CSV/SQLite), keyed by week, to support future trend comparisons (custom skill)
+- [ ] Implement saving of each generated report (Markdown + HTML) to the local `reports/` archive, one file per week (custom skill) (Approach 1 to build; functions as Approach 3 in production — recurring, unlimited weekly files)
+- [ ] Implement persistence of underlying sprint metrics snapshot (committed/completed points, sprint dates, computed status) to a lightweight local store (JSON/CSV/SQLite), keyed by week, to support future trend comparisons (custom skill) (Approach 1 to build; functions as Approach 3 in production)
 
 ### 2.6 Jira client module
 - [ ] Implement Basic Auth (email + API token) HTTPS client for Jira Cloud REST API v3 (custom skill)
-- [ ] Implement issue fetch via JQL for the configured project key, scoped to the current/active sprint plus recently updated issues (custom skill)
-- [ ] Implement Agile API calls to fetch active sprint metadata and historical sprint data for the project board (custom skill)
-- [ ] Implement assignee/team discovery from all assignees on the project board (no hardcoded roster) (custom skill)
+- [ ] Implement issue fetch via JQL for the configured project key, scoped to the current/active sprint plus recently updated issues (custom skill) (Approach 1)
+- [ ] Implement Agile API calls to fetch active sprint metadata and historical sprint data for the project board (custom skill) (Approach 1)
+- [ ] Implement assignee/team discovery from all assignees on the project board (no hardcoded roster) (custom skill) (Approach 1)
 
 ### 2.7 CLI entry point
 - [ ] Implement `generate_report.py` CLI that orchestrates: fetch data (or mock) → compute metrics/status → generate chart → render report → archive output (custom skill)
@@ -75,7 +75,7 @@ Phasing notes (per clarifying answers):
 
 - [ ] Resolve the actual "Story Points" custom field ID for `EPMCDMETST` via Jira's `/field` API and wire it into config (Section 3 / Section 13 open item) (custom skill)
 - [ ] Implement report period computation (Monday–Friday of the current week relative to the run date) and thread it through JQL queries and template date formatting (custom skill)
-- [ ] Replace mock data fixtures with live Jira Client output across the metrics engine, chart generator, and report renderer end-to-end (custom skill)
+- [ ] Replace mock data fixtures with live Jira Client output across the metrics engine, chart generator, and report renderer end-to-end (custom skill) (Approach 2)
 - [ ] Verify the burndown chart consumes live committed/completed story point data from the Jira Client rather than mock data (custom skill)
 - [ ] Implement clear, actionable error handling for Jira API failures (auth/401, network errors, rate limiting/429) so the tool fails loudly instead of producing a partial/misleading report (Section 11) (custom skill)
 - [ ] Confirm thresholds, project key, and report period are fully externalized/configurable so the tool can be reused for future sprints/projects without code changes (Section 11) (custom skill)
@@ -83,7 +83,7 @@ Phasing notes (per clarifying answers):
 
 ## Phase 4: Testing (unit tests)
 
-- [ ] Set up `pytest` configuration and shared mock Jira API response fixtures for use across test modules (custom skill)
+- [ ] Set up `pytest` configuration and shared mock Jira API response fixtures for use across test modules (custom skill) (Approach 2)
 - [ ] Unit test metrics engine: completion % calculation, including edge cases (0 committed points, over-100% completion) (custom skill)
 - [ ] Unit test On Track/At Risk/Delayed classification boundary conditions against the configured thresholds (custom skill)
 - [ ] Unit test blocker/flag detection logic (`status = "Blocked"` OR Flagged indicator, including issues matching neither/both conditions) (custom skill)
