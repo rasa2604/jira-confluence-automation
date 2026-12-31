@@ -8,19 +8,23 @@
 
 Build a manually triggered web application that retrieves the configured Jira project's sprint and issue data, computes team-level status and risks, generates a stakeholder-ready draft with a static burndown chart, and retains the Markdown/HTML report and metrics for review and future comparison.
 
-The implementation must use React 18 + Vite, Node.js + Express, and PostgreSQL 15 through Docker Compose. Jira access remains backend-only. The first milestone resolves the open product and architecture decisions in `clarify.md`; implementation must not guess status rules, report selection, chart history, access control, or archive semantics.
+The implementation must use React 18 + Vite, Node.js + Express, and PostgreSQL 15 through Docker Compose. Jira access remains backend-only. The full report feature still requires the open product and architecture decisions in `clarify.md`.
+
+### Approved foundation prototype
+
+The project owner approved a narrow prototype carveout so the technical foundation can be run before the remaining Phase 0 product decisions are complete. This increment consists only of a React status page, an Express liveness/readiness API, PostgreSQL connectivity, and a localhost-only Docker Compose deployment. It does not retrieve Jira data, generate or archive reports, or implement draft editing or authentication. Those features remain blocked on the applicable Phase 0 decisions and tasks.
 
 ## Technical Context
 
-**Language/Version**: JavaScript/TypeScript choice and Node.js version: NEEDS CLARIFICATION during Phase 0. React 18 is required.
+**Language/Version**: Node.js 24 LTS and TypeScript for frontend and backend; React 18 is required.
 
-**Primary Dependencies**: Vite, React 18, Express. Select database driver, migration tool, validation, test runners, and chart-rendering dependency during Phase 0/1.
+**Primary Dependencies**: npm, Vite, React 18, Express, and `pg` for the foundation. Migration, validation, and report/chart dependencies remain subject to the full Phase 0 design.
 
 **Storage**: PostgreSQL 15 for structured application data and sprint metrics. Durable location and format for Markdown, HTML, and PNG artifacts: NEEDS CLARIFICATION.
 
-**Testing**: Automated frontend, backend, API-contract, and database-migration tests. Select exact tooling during Phase 1. Routine tests use deterministic fixtures/mocks and do not require live Jira credentials.
+**Testing**: Vitest for frontend tests and Node's test runner through `tsx` for backend tests. Foundation smoke tests use the local Docker Compose stack; future Jira tests use deterministic fixtures and do not require live credentials.
 
-**Target Platform**: Docker Compose local development environment; production hosting and deployment boundary: NEEDS CLARIFICATION.
+**Target Platform**: Docker Compose local environment. The frontend and PostgreSQL development port are published to the host on loopback only; the backend remains on the private Compose network. The initial deployment has no application-level login and is intended for one project manager on a trusted host; LAN/internet access is prohibited.
 
 **Project Type**: Web application with separate frontend and backend.
 
@@ -38,17 +42,17 @@ The implementation must use React 18 + Vite, Node.js + Express, and PostgreSQL 1
 
 ## Constitution Check
 
-**Gate: Conditional — this plan is a draft until the constitution is ratified and the Phase 0 decisions are closed.**
+**Gate: Conditional — this plan remains a draft until the Phase 0 decisions are closed. The constitution is ratified and the source specification is aligned.**
 
 - **Stakeholder-focused outcomes**: Pass. Report contents preserve team-level, executive/client-facing summaries and exclude individual performance breakdowns.
 - **Application boundaries and stack**: Pass. Frontend uses React/Vite; Express owns API, Jira access, validation, and report orchestration; PostgreSQL 15 runs through Docker Compose.
-- **Secure integration**: Pass as a design constraint. Runtime configuration, web-app access control, and credential validation details must be settled before implementation.
+- **Secure integration**: Pass as a design constraint. T002 decides localhost-only access with no app login; runtime configuration and credential validation details must still be settled before implementation.
 - **Reviewable automation**: Pass. Generation is manual, reports remain drafts, and distribution is out of scope.
 - **Data integrity and traceability**: Conditional. PostgreSQL is selected for structured data; durable report/chart artifact storage and rerun behavior remain undecided.
 - **Testability and truthful results**: Pass as a plan constraint. Each implementation phase includes focused automated tests, and Jira failures must not produce success-shaped partial reports.
-- **Source-document alignment**: Blocked until `project_spec.md` Section 10 is reconciled with the adopted web stack, as called out in the constitution.
+- **Source-document alignment**: Pass. `project_spec.md` Section 10 is reconciled with the adopted web stack under T001.
 
-**Required gate before implementation**: Ratify the constitution, reconcile the source specification, and close the blocking decisions identified in [clarify.md](./clarify.md). Do not begin Jira-backed report behavior until the issue query, status rules, reporting-period semantics, and failure/empty-data behavior are approved.
+**Required gate before feature implementation**: Close the blocking decisions identified in [clarify.md](./clarify.md) and approve the baseline through T012. The approved foundation prototype is the only exception; do not begin Jira-backed report behavior until the issue query, status rules, reporting-period semantics, and failure/empty-data behavior are approved.
 
 ## Milestones and Phases
 

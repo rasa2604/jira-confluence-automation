@@ -7,8 +7,9 @@
 
 ## Execution Rules
 
-- All tasks are pending. Do not mark a task complete until its acceptance criterion is verified.
-- Complete Phase 0 and its milestone before starting implementation tasks.
+- Do not mark a task complete until its acceptance criterion is verified.
+- Complete Phase 0 and its milestone before starting feature implementation tasks.
+- **Approved foundation carveout**: The owner approved a limited prototype consisting only of a React status page, Express liveness/readiness API, PostgreSQL connectivity, and localhost-only Compose deployment. T013–T016, T020, and T021 may proceed on this foundation baseline. The readiness query verifies connectivity only; it does not complete T018's migration workflow. Jira retrieval, report generation, archive behavior, editing, and other feature work remain blocked on their Phase 0 decisions and T012.
 - A task may start only after every listed dependency is complete.
 - If an answer changes product behavior, update `specification.md` and `plan.md` before continuing.
 - Test external Jira behavior with deterministic fixtures by default; live-Jira verification is opt-in.
@@ -17,11 +18,11 @@
 
 ### Milestone M0: Approved implementation baseline
 
-- [ ] **T001 — Ratify constitution and reconcile the source specification**
+- [x] **T001 — Ratify constitution and reconcile the source specification**
   - **Acceptance criteria**: The project owner approves `constitution.md`; `project_spec.md` no longer presents the Python CLI/local-file architecture as current, and its remaining product requirements are consistent with the adopted web application.
   - **Depends on**: None.
 
-- [ ] **T002 — Decide the web application's access model**
+- [x] **T002 — Decide the web application's access model**
   - **Acceptance criteria**: An approved decision states whether deployment is local-only or network-accessible, whether application authentication/authorization is required, and which users may generate, view, or edit reports.
   - **Depends on**: None.
 
@@ -69,21 +70,21 @@
 
 ### Milestone M1: Frontend, backend, and database start locally
 
-- [ ] **T013 — Initialize frontend/backend package configuration**
+- [x] **T013 — Initialize frontend/backend package configuration**
   - **Acceptance criteria**: The approved package manager can install dependencies and run documented development, build, and test commands for the separate frontend and backend projects.
-  - **Depends on**: T011, T012.
+  - **Depends on**: T001, T002.
 
-- [ ] **T014 — Scaffold the React 18 + Vite frontend**
+- [x] **T014 — Scaffold the React 18 + Vite frontend**
   - **Acceptance criteria**: The frontend starts in development mode, builds successfully, and has the planned components/pages/services/types structure with a passing baseline test.
   - **Depends on**: T013.
 
-- [ ] **T015 — Scaffold the Node.js + Express backend**
+- [x] **T015 — Scaffold the Node.js + Express backend**
   - **Acceptance criteria**: The backend starts successfully, exposes the agreed health/readiness route, and has planned configuration, middleware, routes, service, and storage modules.
   - **Depends on**: T013.
 
-- [ ] **T016 — Configure Docker Compose and PostgreSQL 15**
+- [x] **T016 — Configure Docker Compose and PostgreSQL 15**
   - **Acceptance criteria**: Compose starts PostgreSQL 15 and the approved local app services, reports database readiness, and uses no committed secrets.
-  - **Depends on**: T012, T013.
+  - **Depends on**: T002, T013.
 
 - [ ] **T017 — Implement backend configuration validation**
   - **Acceptance criteria**: Required settings from T008 are validated; missing or invalid values produce a clear startup or request-time error as approved; `.env.example` contains names/placeholders only.
@@ -97,13 +98,13 @@
   - **Acceptance criteria**: Backend errors use the agreed response shape and actionable messages; tests confirm credentials and sensitive Jira response content are not logged.
   - **Depends on**: T015, T017.
 
-- [ ] **T020 — Configure baseline test and lint commands**
+- [x] **T020 — Configure baseline test and lint commands**
   - **Acceptance criteria**: Frontend and backend have documented commands that run the selected test/lint tools and pass against the scaffold.
-  - **Depends on**: T013, T011.
+  - **Depends on**: T013.
 
-- [ ] **T021 — Verify frontend-to-backend connectivity**
-  - **Acceptance criteria**: A frontend smoke test reaches the backend health route through the configured development setup, and the test fails clearly when the backend is unavailable.
-  - **Depends on**: T014–T020.
+- [x] **T021 — Verify frontend-to-backend connectivity**
+  - **Acceptance criteria**: A frontend smoke test reaches the backend health route through the local Compose frontend proxy, and the test fails clearly when the backend is unavailable.
+  - **Depends on**: T014, T015, T016, T020.
 
 ## Phase 2 — Build the Jira Integration and Normalized Data Boundary
 

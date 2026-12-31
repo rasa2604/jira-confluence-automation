@@ -121,6 +121,7 @@ As the project manager, I want sprint metrics retained across report runs so tha
 - **FR-023**: The system MUST archive generated Markdown and HTML reports by reporting week and persist the underlying sprint metrics snapshot.
 - **FR-024**: The system MUST provide an actionable failure result for Jira authentication, network, and rate-limit errors and MUST NOT create a success-shaped partial report.
 - **FR-025**: Jira credentials MUST be used only by the backend and MUST NOT be included in browser-delivered content, report outputs, or logs.
+- **FR-026**: The initial application deployment MUST be localhost-only. Any Docker-published frontend, backend, or database host port MUST bind to loopback; PostgreSQL SHOULD remain on the private Compose network unless local host access is required. No service may be exposed to the LAN or internet.
 
 ### Key Entities
 
@@ -149,6 +150,7 @@ As the project manager, I want sprint metrics retained across report runs so tha
 - The initial data source is Jira Cloud (`atlassian.net`) and the initial project key is `EPMCDMETST`.
 - Jira authentication uses an Atlassian account email and API token with Basic Auth; credentials are supplied to the backend at runtime and are not committed.
 - The project manager is the primary user and manually reviews and distributes reports.
+- The initial deployment is for one project manager on a trusted host, with no application-level login. The project manager is the only intended person authorized to generate, view, or edit reports; because identity is not authenticated, this authorization is not enforced between users of the host.
 - The architecture and technology choices are governed by [constitution.md](./constitution.md). Its React/Vite, Node.js/Express, and PostgreSQL/Docker direction supersedes the older Python CLI and local-file architecture in `project_spec.md`; the product requirements from that file remain the source for this specification.
 - Existing report requirements remain in effect: static PNG chart, Markdown and HTML outputs, team-level reporting, and a draft/review workflow.
 - Confluence data retrieval or content creation is not included in this feature because the source project specification defines no Confluence workflow.
@@ -157,7 +159,6 @@ As the project manager, I want sprint metrics retained across report runs so tha
 
 - What numeric boundaries and precedence rules distinguish On Track, At Risk, and Delayed, including how the PM wants zero committed points handled?
 - How should the web application expose project key, reporting-period, and threshold configuration: through the UI, backend configuration, or both?
-- Is the web application restricted to the project manager on a trusted local environment, or must it provide application-user authentication?
 - Which time zone determines the current week and sprint elapsed time?
 - What should happen when a report is regenerated for a week that already has an archived report, and what is the archive retention policy?
 - What should the user see when there is no active sprint or no relevant Jira data?

@@ -7,7 +7,7 @@
 
 The constitution and feature specification agree on the React/Vite, Node.js/Express, and PostgreSQL/Docker architecture: the feature specification delegates architecture to the constitution. The product behavior is not yet detailed enough to plan confidently, especially around status classification, Jira data selection, the burndown calculation, and the behavior of the web application.
 
-The constitution also records that the repository's [project_spec.md](../project_spec.md) still specifies a Python CLI and local-file persistence. That source document remains inconsistent with the new architecture direction and should be reconciled before implementation planning.
+The source-architecture mismatch identified during this review was resolved under T001: [project_spec.md](../project_spec.md) now reflects the adopted web stack. Other product and implementation questions below remain open unless otherwise noted.
 
 ## High-Priority Gaps
 
@@ -97,16 +97,15 @@ The edge cases explicitly defer behavior for no active sprint, no relevant issue
 - How should the system behave when only some Jira fields or pages are unavailable?
 - What should the user see for no issues, zero committed points, or an unresolved Story Points field?
 
-### 8. Web-application access and user identity are undecided
+### 8. Web-application access and user identity — Decision (T002)
 
 **Evidence**: User Stories 1–4, FR-025, and the open authentication question.
 
-The project manager is named as the primary user, but the app's deployment boundary and application-user authentication are not defined. A server-side Jira token does not determine who may access the web app or trigger report generation.
+**Decision**: The initial application is localhost-only and does not provide application-level login. Any Docker-published frontend, backend, or database host port must bind to loopback; PostgreSQL should remain on the private Compose network unless local host access is required. No service may be exposed to the LAN or internet. The project manager is the only intended person authorized to generate, view, or edit reports.
 
-**Clarify**:
-- Is this a local, single-user application on a trusted machine, or can it be reached by other users or networks?
-- If it is not strictly local, what user authentication and authorization are required?
-- Can more than one project manager generate or edit reports, and should actions be attributed to a user?
+**Security limitation**: Without application authentication, the system cannot distinguish the project manager from another person with access to the host. The initial deployment must therefore use a trusted host; PM-only access is an intended-use policy, not identity-enforced authorization.
+
+**Deferred to T010**: Whether draft editing occurs in-app or externally, and how edits are saved.
 
 ### 9. Archive and database lifecycle are incomplete
 
@@ -184,7 +183,7 @@ The spec covers authentication, network, and rate-limit errors but not request t
 
 **Evidence**: Success Criteria and the constitution's testing principle.
 
-The success criteria primarily verify functional outcomes. They do not define expected generation time, maximum project size, supported browsers, accessibility, or availability. These may be intentionally unnecessary for a single-user local tool, but that deployment assumption is not settled.
+The success criteria primarily verify functional outcomes. They do not define expected generation time, maximum project size, supported browsers, accessibility, or availability. These may be intentionally unnecessary for a small or local deployment, but the deployment model is not settled.
 
 **Clarify**:
 - Are there measurable response-time or maximum-data-volume expectations?
@@ -193,7 +192,7 @@ The success criteria primarily verify functional outcomes. They do not define ex
 
 ## Contradictions and Cross-Document Consistency
 
-1. **Legacy architecture remains in the source spec**: `constitution.md` and `specification.md` select React/Vite, Node.js/Express, PostgreSQL, and Docker, while `project_spec.md` still describes a Python CLI and local-file persistence. The constitution calls for reconciliation, but the source document has not yet been updated. Resolve this before planning so contributors do not treat both architectures as active.
+1. **Resolved — source architecture**: The prior `project_spec.md` Python CLI/local-file design conflicted with the adopted web stack. T001 updated its Technical Architecture section and aligned the source requirements with the constitution; this is no longer an open clarification.
 2. **Project name versus feature scope**: the constitution and repository describe Jira/Confluence automation, but this feature specification is Jira-only and explicitly excludes Confluence operations. This is not a direct functional contradiction if the constitution governs a broader product, but the boundary should be stated consistently.
 3. **Project-wide scope versus query subset**: the source requirements describe all issues under the project key while also limiting each pull to active-sprint or relevant/updated issues. FR-003 preserves the subset but leaves “recently updated” unresolved. Confirm the intended report dataset.
 4. **Status label alternatives**: the report's allowed status vocabulary is not settled between On Track/At Risk/Delayed and RAG. FR-016's singular “status label” does not resolve the alternative.

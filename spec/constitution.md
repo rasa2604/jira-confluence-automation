@@ -42,6 +42,6 @@ Business rules, report rendering, API behavior, persistence, and failure handlin
 
 This constitution records the project's agreed principles and technology direction. Changes to these principles or the required stack MUST be reviewed and reflected in a version update; exceptions MUST be documented with their scope and rationale.
 
-The current [project_spec.md](../project_spec.md) still describes a Python CLI and local-file persistence. Before implementation planning, reconcile its Technical Architecture section with this constitution. This update establishes the architecture direction only; it does not silently change the product's functional requirements.
+The [project_spec.md](../project_spec.md) Technical Architecture section has been reconciled with this constitution under T001. The architecture update preserves the product's functional requirements; unresolved implementation choices remain subject to the planning gates.
 
-**Version**: 0.1.0 | **Ratified**: Pending project-owner review | **Last Amended**: 2026-12-31
+**Version**: 0.1.0 | **Ratified**: 2026-12-31 | **Last Amended**: 2026-12-31

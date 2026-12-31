@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-**Purpose:** A tool that automatically pulls data from Jira and generates a weekly status report for a 10-person product development team, formatted for senior leadership, the client, and product/business stakeholders.
+**Purpose:** A web application that retrieves Jira data on a manual request and generates a weekly status report for a 10-person product development team, formatted for senior leadership, the client, and product/business stakeholders.
 
 **Owner:** Project Manager (team of 10, product development project)
 
@@ -33,7 +33,7 @@ Because the audience is external/executive-facing, the report must avoid ticket-
 ### Authentication
 
 - **Method:** Jira API Token (Atlassian account email + API token), using Jira Cloud REST API v3 with Basic Auth (email + token).
-- **Credential storage:** `.env` file, local to the machine, excluded from version control via `.gitignore`.
+- **Credential storage:** Backend runtime configuration. For local development, an untracked `.env` file may be used and must be excluded from version control. Credentials must never be exposed to the browser or written to logs.
 - Required `.env` values: `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, `JIRA_PROJECT_KEY`.
 
 ### Data pulled per run
@@ -46,7 +46,7 @@ Because the audience is external/executive-facing, the report must avoid ticket-
 ## 4. Report Period
 
 - Covers **Monday–Friday of the current week**.
-- Report generation is a manual action — the PM runs the tool when ready (not on a fixed schedule), so the "current week" is computed relative to the run date.
+- Report generation is a manual action initiated from the React web application, not a fixed schedule. The "current week" is computed relative to the run date; exact time-zone and date-cutoff behavior remains an implementation-planning decision.
 
 ## 5. Report Content & Sections
 
@@ -79,50 +79,51 @@ Exact thresholds (e.g., what % completion counts as "At Risk") are an implementa
 
 - The report includes **charts**, rendered as static **PNG images** embedded in the output (not interactive/JS charts, to keep compatibility with email and Markdown).
 - Minimum required chart: **sprint burndown** (completed vs. ideal burndown over the sprint).
-- Chart generation library: a standard Python plotting library (e.g., `matplotlib`), generating image files referenced/embedded by the report.
+- Chart generation must produce a static PNG. The rendering library and whether it runs in Node.js or as a separately approved helper are implementation-planning decisions.
 
 ## 7. Output Format
 
 - **Primary outputs:**
-  - A **Markdown file** (e.g., `reports/status_report_YYYY-MM-DD.md`) — source of truth / archivable format.
+  - A **Markdown file** (e.g., `reports/status_report_YYYY-MM-DD.md`) — source of truth / archivable format. The path is a logical naming example; durable artifact storage is to be selected during implementation planning.
   - An **HTML email body** rendering of the same content, suitable for pasting into or sending as an email.
 - Both outputs are generated from the same underlying data/template so they stay in sync.
 
 ## 8. Delivery & Workflow
 
-- **Trigger:** Manual. The PM runs a local command (CLI script) when they want to generate the report — not on an automatic schedule.
-- **Review step:** The tool generates a **draft** report. The PM reviews and edits it before sending/sharing.
+- **Trigger:** Manual. The PM starts report generation from the React web application — not on an automatic schedule.
+- **Review step:** The application generates a **draft** report. The PM reviews and edits it before sending/sharing; whether editing occurs in the application or in an external editor remains to be decided.
 - **Distribution:** Out of scope for the tool itself — the PM distributes the finished report manually (e.g., copy into email, Slack, etc.). No automated email/Slack/Teams/Confluence posting in this version.
 
 ## 9. Historical Data / Archiving
 
-- Each generated report is saved to a local archive (e.g., a `reports/` directory, one file per week) so past weeks can be referenced.
-- Underlying sprint metrics pulled from Jira (committed/completed points, sprint dates) are also persisted locally (e.g., a lightweight local data store such as JSON/CSV/SQLite) to support trend comparison over time, even though a dedicated "velocity trend" section is not in the initial report layout.
+- Each generated report is archived by reporting week so past weeks can be referenced. The durable storage mechanism for Markdown, HTML, and chart artifacts is to be decided during implementation planning.
+- Underlying sprint metrics pulled from Jira (committed/completed points, sprint dates) are persisted in PostgreSQL 15 to support future trend comparison, even though a dedicated "velocity trend" section is not in the initial report layout.
 
 ## 10. Technical Architecture
 
 | Aspect | Decision |
 |---|---|
-| Language | Python |
-| Execution environment | Local CLI script, run manually on the PM's machine |
+| Language | React 18 frontend with Vite; Node.js backend with Express |
+| Execution environment | Web application; Docker Compose defines the local services, including PostgreSQL 15. The PM triggers report generation manually in the React UI. Production hosting is to be decided separately. |
 | Jira access | Jira Cloud REST API v3 via HTTPS, API token auth |
-| Config/secrets | `.env` file (local, gitignored) |
-| Charting | Static image generation (e.g., `matplotlib`), embedded in Markdown/HTML output |
-| Output storage | Local filesystem (`reports/` directory or similar), one archived file per week |
-| Scheduling | None required (manual trigger only) |
+| Config/secrets | Backend runtime configuration; local development may use an untracked, gitignored `.env` file. Secrets must not be committed or exposed to the browser. |
+| Database | PostgreSQL 15 via Docker Compose; structured application data and sprint metrics are persisted in PostgreSQL |
+| Charting | Static PNG output, referenced or embedded in Markdown/HTML. Rendering library and execution approach are to be selected during implementation planning. |
+| Output storage | Markdown/HTML/PNG artifacts are archived by reporting week. Their durable backing store is to be selected during implementation planning. |
+| Scheduling | None required; generation is manually triggered in the web application |
 
 ### Suggested high-level components
 
-1. **Jira client module** — authenticates and fetches issues/sprint data for the configured project via JQL/Agile API.
-2. **Metrics/status engine** — computes completion %, status classification (On Track/At Risk/Delayed), identifies blockers.
-3. **Chart generator** — produces burndown chart image(s) for the current sprint.
-4. **Report renderer** — fills a Markdown/HTML template with computed data + chart image(s).
-5. **Archive writer** — saves the generated report (and underlying metrics snapshot) to local storage, keyed by week.
-6. **CLI entry point** — `python generate_report.py` (or similar), with the PM reviewing the resulting draft file before distributing it.
+1. **Jira client service** — runs in the Node.js backend, authenticates, and fetches issues/sprint data for the configured project via Jira REST/Agile APIs.
+2. **Metrics/status service** — computes completion, applies approved status rules, and identifies blockers.
+3. **Chart generator** — produces static burndown PNG image(s) for the current sprint; implementation approach remains to be selected.
+4. **Report renderer** — generates Markdown and HTML from the same report data and includes the chart.
+5. **Archive and persistence service** — persists structured metrics in PostgreSQL and archives report/chart artifacts using the approved durable storage design.
+6. **React UI and Express API** — let the PM manually request report generation, review and retrieve drafts, and access the weekly archive. No CLI entry point or automated distribution is required.
 
 ## 11. Non-Functional Requirements
 
-- **Security:** Jira credentials must never be committed to source control; `.env` must be listed in `.gitignore`.
+- **Security:** Jira credentials must be available only to the backend at runtime, never committed to source control, exposed to the browser, or written to logs. A local development `.env` file must be gitignored.
 - **Reliability:** If the Jira API call fails (auth error, network issue, rate limit), the tool should fail clearly with an actionable error message rather than producing a partial/misleading report.
 - **Reusability:** Thresholds (At Risk/Delayed cutoffs), the project key, and the report period should be configurable rather than hardcoded, so the tool can be reused for future sprints/projects with minimal changes.
 
@@ -133,7 +134,7 @@ Exact thresholds (e.g., what % completion counts as "At Risk") are an implementa
 - Per-person/individual performance breakdowns.
 - Bug/defect-specific metrics.
 - Scope-change tracking.
-- OAuth-based Jira authentication (API token is sufficient for this single-user, local-script use case).
+- OAuth-based Jira authentication (Jira API token authentication is the initial integration method).
 
 ## 13. Open Items for Implementation Phase
 
