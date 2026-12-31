@@ -23,13 +23,13 @@ Phasing notes (per clarifying answers):
 
 ## Phase 1: Setup
 
-- [ ] Initialize project structure (package/module layout, e.g. `src/`, `tests/`, `templates/`, `reports/`, `data/`, `charts/`) (custom skill) (GitLab Issue #1)
-- [ ] Set up dependency management (`requirements.txt` or `pyproject.toml`) with: `requests`, `python-dotenv`, `matplotlib`, a templating engine (e.g. `Jinja2`), a Markdown/HTML conversion lib, `pytest` (custom skill) (GitLab Issue #2)
-- [ ] Create `.env.example` documenting required values: `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, `JIRA_PROJECT_KEY` (custom skill) (GitLab Issue #3)
-- [ ] Add/update `.gitignore` to exclude `.env`, virtual environment folders, `__pycache__`, and other local artifacts (custom skill) (GitLab Issue #4)
-- [ ] Create a central config module that loads `.env` values and exposes configurable settings: project key, report period, At Risk/Delayed thresholds (so nothing is hardcoded per Section 11) (custom skill) (GitLab Issue #5)
-- [ ] Establish logging and error-handling conventions to be reused across modules (e.g. consistent exception types, actionable error messages) (custom skill) (GitLab Issue #6)
-- [ ] Scaffold empty modules for the 6 suggested components: Jira client, metrics/status engine, chart generator, report renderer, archive writer, CLI entry point (custom skill) (GitLab Issue #7)
+- [ ] Initialize project structure (package/module layout, e.g. `src/`, `tests/`, `templates/`, `reports/`, `data/`, `charts/`) (custom skill) (GitHub Issue #1)
+- [ ] Set up dependency management (`requirements.txt` or `pyproject.toml`) with: `requests`, `python-dotenv`, `matplotlib`, a templating engine (e.g. `Jinja2`), a Markdown/HTML conversion lib, `pytest` (custom skill) (GitHub Issue #2)
+- [ ] Create `.env.example` documenting required values: `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, `JIRA_PROJECT_KEY` (custom skill) (GitHub Issue #3)
+- [ ] Add/update `.gitignore` to exclude `.env`, virtual environment folders, `__pycache__`, and other local artifacts (custom skill) (GitHub Issue #4)
+- [ ] Create a central config module that loads `.env` values and exposes configurable settings: project key, report period, At Risk/Delayed thresholds (so nothing is hardcoded per Section 11) (custom skill) (GitHub Issue #5)
+- [ ] Establish logging and error-handling conventions to be reused across modules (e.g. consistent exception types, actionable error messages) (custom skill) (GitHub Issue #6)
+- [ ] Scaffold empty modules for the 6 suggested components: Jira client, metrics/status engine, chart generator, report renderer, archive writer, CLI entry point (custom skill) (GitHub Issue #7)
 
 ## Phase 2: Core Features
 
@@ -110,4 +110,5 @@ These are explicitly called out in the spec as implementation-phase decisions; t
 - [ ] Story Points custom field ID resolution for `EPMCDMETST` (Phase 3) (custom skill)
 - [ ] Calibration of On Track/At Risk/Delayed thresholds against real sprint data, with the PM (follow-up after Phase 3 defaults are in place) (custom skill)
 - [ ] Final Markdown/HTML wording and layout details (executive summary phrasing, date formatting) to be refined during Phase 2.2 and confirmed with the PM (custom skill)
+
 
