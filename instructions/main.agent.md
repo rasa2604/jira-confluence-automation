@@ -21,5 +21,7 @@ This file lists the instruction files available in [instructions/](.) and what e
   + Keywords: compound interest, compounded monthly, interest earned, final balance
 - [`./instructions/use-create-jira-jql.agent.md`](./use-create-jira-jql.agent.md) — Retrieves Jira Cloud issues in active sprints or updated in the last seven days.
   + Keywords: fetch Jira issues, active sprint issues, recently updated Jira issues
+- [`./instructions/validate-instructions.agent.md`](./validate-instructions.agent.md) — Validates instruction files for SRP compliance, extracts action items from project documents, and checks Markdown formatting consistency.
+  + Keywords: validate instructions, SRP check, action items, markdown formatting, consistency check
 
 When adding a new instruction file to this directory, add a corresponding entry to the list above.
