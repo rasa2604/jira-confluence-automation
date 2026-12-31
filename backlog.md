@@ -23,13 +23,13 @@ Phasing notes (per clarifying answers):
 
 ## Phase 1: Setup
 
-- [ ] Initialize project structure (package/module layout, e.g. `src/`, `tests/`, `templates/`, `reports/`, `data/`, `charts/`) (custom skill) (GitHub Issue #1)
-- [ ] Set up dependency management (`requirements.txt` or `pyproject.toml`) with: `requests`, `python-dotenv`, `matplotlib`, a templating engine (e.g. `Jinja2`), a Markdown/HTML conversion lib, `pytest` (custom skill) (GitHub Issue #2)
-- [ ] Create `.env.example` documenting required values: `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, `JIRA_PROJECT_KEY` (custom skill) (GitHub Issue #3)
-- [ ] Add/update `.gitignore` to exclude `.env`, virtual environment folders, `__pycache__`, and other local artifacts (custom skill) (GitHub Issue #4)
-- [ ] Create a central config module that loads `.env` values and exposes configurable settings: project key, report period, At Risk/Delayed thresholds (so nothing is hardcoded per Section 11) (custom skill) (GitHub Issue #5)
-- [ ] Establish logging and error-handling conventions to be reused across modules (e.g. consistent exception types, actionable error messages) (custom skill) (GitHub Issue #6)
-- [ ] Scaffold empty modules for the 6 suggested components: Jira client, metrics/status engine, chart generator, report renderer, archive writer, CLI entry point (custom skill) (GitHub Issue #7)
+- [ ] Initialize project structure (package/module layout, e.g. `src/`, `tests/`, `templates/`, `reports/`, `data/`, `charts/`) (custom skill) ([GitHub Issue #1](https://github.com/rasa2604/jira-confluence-automation/issues/1))
+- [ ] Set up dependency management (`requirements.txt` or `pyproject.toml`) with: `requests`, `python-dotenv`, `matplotlib`, a templating engine (e.g. `Jinja2`), a Markdown/HTML conversion lib, `pytest` (custom skill) ([GitHub Issue #2](https://github.com/rasa2604/jira-confluence-automation/issues/2))
+- [ ] Create `.env.example` documenting required values: `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, `JIRA_PROJECT_KEY` (custom skill) ([GitHub Issue #3](https://github.com/rasa2604/jira-confluence-automation/issues/3))
+- [ ] Add/update `.gitignore` to exclude `.env`, virtual environment folders, `__pycache__`, and other local artifacts (custom skill) ([GitHub Issue #4](https://github.com/rasa2604/jira-confluence-automation/issues/4))
+- [ ] Create a central config module that loads `.env` values and exposes configurable settings: project key, report period, At Risk/Delayed thresholds (so nothing is hardcoded per Section 11) (custom skill) ([GitHub Issue #5](https://github.com/rasa2604/jira-confluence-automation/issues/5))
+- [ ] Establish logging and error-handling conventions to be reused across modules (e.g. consistent exception types, actionable error messages) (custom skill) ([GitHub Issue #6](https://github.com/rasa2604/jira-confluence-automation/issues/6))
+- [ ] Scaffold empty modules for the 6 suggested components: Jira client, metrics/status engine, chart generator, report renderer, archive writer, CLI entry point (custom skill) ([GitHub Issue #7](https://github.com/rasa2604/jira-confluence-automation/issues/7))
 
 ## Phase 2: Core Features
 
