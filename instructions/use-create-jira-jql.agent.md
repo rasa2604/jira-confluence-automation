@@ -1,0 +1,8 @@
+- Use `tools/create-jira-jql.py` when asked to retrieve Jira Cloud issues for a project that are in an active sprint or were updated in the last seven days.
+- Obtain the Jira project key; ask for it if it is missing, and do not substitute a project from another task.
+- Ensure `JIRA_BASE_URL`, `JIRA_EMAIL`, and `JIRA_API_TOKEN` are set in the environment or in `.env` in the current working directory; use an HTTPS Jira Cloud base URL.
+- Keep credentials and returned issue data private; do not print or share secrets, commit `.env`, or send issue data to unrelated services.
+- From the repository root in PowerShell, run `python .\tools\create-jira-jql.py PROJECT_KEY`, replacing `PROJECT_KEY` with the requested key.
+- Expect a JSON array on standard output containing issues from every retrieved page; an empty array means no visible issues matched the query.
+- Present the requested issue details or a concise summary, and state that results include active-sprint issues or issues updated within the last seven days.
+- Report configuration, authentication, network, API, and pagination errors explicitly; do not present partial results as a complete search.
