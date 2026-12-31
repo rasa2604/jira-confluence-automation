@@ -50,7 +50,7 @@ def parse_frontmatter_description(lines: list[str], fm_end: int) -> str | None:
 def check_srp(instruction_files: list[Path]) -> list[dict]:
     results = []
     for path in instruction_files:
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8-sig")
         lines = text.splitlines()
         issues = []
 
@@ -109,7 +109,7 @@ def extract_action_items(doc_paths: list[Path]) -> dict:
         if not path.exists():
             continue
         items = []
-        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        for lineno, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), start=1):
             checklist_match = CHECKLIST_RE.match(line)
             if checklist_match:
                 checked = checklist_match.group(1).lower() == "x"
@@ -129,7 +129,7 @@ def check_markdown_formatting(md_files: list[Path]) -> list[dict]:
 
     for path in md_files:
         raw = path.read_bytes()
-        text = raw.decode("utf-8", errors="replace")
+        text = raw.decode("utf-8-sig", errors="replace")
         lines = text.splitlines()
         fm_end = find_frontmatter_end(lines)
 
@@ -269,13 +269,23 @@ def render_report(srp_results, action_items, formatting_results) -> str:
 
 
 def main() -> None:
+    global REPO_ROOT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--root",
+        default=str(REPO_ROOT),
+        help="Root directory to scan (defaults to this script's repository root). "
+        "Useful for running against an isolated test-fixture directory.",
+    )
+    parser.add_argument(
         "--output",
-        default=str(REPO_ROOT / "work" / "instruction-validation-report.md"),
-        help="Path to write the Markdown report to.",
+        default=None,
+        help="Path to write the Markdown report to (defaults to <root>/work/instruction-validation-report.md).",
     )
     args = parser.parse_args()
+
+    REPO_ROOT = Path(args.root).resolve()
+    output_path = Path(args.output) if args.output else REPO_ROOT / "work" / "instruction-validation-report.md"
 
     instruction_files = sorted(REPO_ROOT.glob("instructions/**/*.agent.md")) + sorted(
         REPO_ROOT.glob("instructions/**/SKILL.md")
@@ -290,7 +300,6 @@ def main() -> None:
     formatting_results = check_markdown_formatting(md_files)
 
     report = render_report(srp_results, action_items, formatting_results)
-    output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(report, encoding="utf-8")
 
@@ -300,7 +309,10 @@ def main() -> None:
     print(f"SRP compliance: {len(srp_results) - srp_fail}/{len(srp_results)} passed")
     print(f"Action items extracted: {total_items} across {len(action_items)} documents")
     print(f"Markdown formatting: {len(formatting_results) - fmt_fail}/{len(formatting_results)} passed")
-    print(f"Report written to: {output_path.relative_to(REPO_ROOT).as_posix()}")
+    try:
+        print(f"Report written to: {output_path.relative_to(REPO_ROOT).as_posix()}")
+    except ValueError:
+        print(f"Report written to: {output_path}")
 
 
 if __name__ == "__main__":

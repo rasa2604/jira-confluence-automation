@@ -10,7 +10,7 @@ Checked 10 instruction/skill files; 3 flagged for review.
 - **instructions/create-mock-fixtures.agent.md** — PASS (46 lines)
 - **instructions/create-status-report.agent.md** — PASS (35 lines)
 - **instructions/create-unit-tests.agent.md** — PASS (42 lines)
-- **instructions/main.agent.md** — PASS (25 lines)
+- **instructions/main.agent.md** — PASS (27 lines)
 - **instructions/use-create-jira-jql.agent.md** — FAIL (8 lines)
   - Missing YAML frontmatter `description:` field.
 - **instructions/validate-instructions.agent.md** — PASS (29 lines)
@@ -95,7 +95,7 @@ Extracted 61 action item(s) across 5 project document(s).
 - None found.
 ## Markdown Formatting
 
-Checked 39 Markdown files; 3 flagged for review.
+Checked 40 Markdown files; 3 flagged for review.
 
 - **.github/copilot-instructions.md** — PASS
 - **.github/prompts/to-calculate-compound-interest.prompt.md** — PASS
@@ -104,6 +104,7 @@ Checked 39 Markdown files; 3 flagged for review.
 - **.github/prompts/to-create-unit-tests.prompt.md** — PASS
 - **.github/prompts/to-creating-instructions.prompt.md** — PASS
 - **.github/prompts/to-use-create-jira-jql.prompt.md** — PASS
+- **.github/prompts/to-validate-instructions.prompt.md** — PASS
 - **backlog.md** — PASS
 - **instructions/calculate-compound-interest.agent.md** — PASS
 - **instructions/create-documentation.agent.md** — PASS
